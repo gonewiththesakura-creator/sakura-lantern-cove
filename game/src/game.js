@@ -1,9 +1,8 @@
-// Core game simulation, input controller, progression state, and deterministic shot staging.
+// Core simulation, current drift mechanics, input controller, and deterministic shot staging.
 
 import { CoveAudio } from './audio.js';
 import { getGearSet, LINES, LURES, RODS } from './gear.js';
 import {
-  computeRodTip,
   createAmbientSchool,
   depthToY,
   pickTargetFish,
@@ -11,17 +10,16 @@ import {
   STATE,
   updateAmbientSchool,
   WORLD,
-  yToDepth,
 } from './physics.js';
-import { CoveRenderer } from './renderer.js';
+import { ReefRenderer } from './renderer.js';
 import { SeededRng } from './rng.js';
-import { getPhaseById, getSpeciesById, getSpotById, PHASES, rollFishSample, SPOTS } from './species.js';
-import { CoveUI } from './ui.js';
+import { getPhaseById, getSpeciesById, getSpotById, PHASES, rollFishSample } from './species.js';
+import { ReefUI } from './ui.js';
 
-export class LanternCoveGame {
+export class SunglassReefGame {
   constructor(canvas) {
     this.canvas = canvas;
-    this.renderer = new CoveRenderer(canvas);
+    this.renderer = new ReefRenderer(canvas);
     this.audio = new CoveAudio();
 
     const params = new URLSearchParams(window.location.search);
@@ -29,8 +27,8 @@ export class LanternCoveGame {
     this.shotParam = params.get('shot');
     this.rng = new SeededRng(seedParam);
 
-    this.spotId = 'pier';
-    this.phaseId = 'dusk';
+    this.spotId = 'shoals';
+    this.phaseId = 'noon';
     this.time = 0;
     this.holdingAction = false;
     this.holdingUp = false;
@@ -42,14 +40,14 @@ export class LanternCoveGame {
       dayWorth: 0,
       catchCount: 0,
       owned: {
-        rod: ['bamboo'],
-        line: ['silk'],
-        lure: ['bobber'],
+        rod: ['cedar'],
+        line: ['mono'],
+        lure: ['feather'],
       },
       equipped: {
-        rod: 'bamboo',
-        line: 'silk',
-        lure: 'bobber',
+        rod: 'cedar',
+        line: 'mono',
+        lure: 'feather',
       },
       bestWeights: {},
       speciesCounts: {},
@@ -62,10 +60,10 @@ export class LanternCoveGame {
       chargeDir: 1,
       castStartX: 0,
       castStartY: 0,
-      castTargetX: 520,
+      castTargetX: 540,
       castFlightT: 0,
       castFlightDuration: 0.7,
-      lure: { x: 400, y: 260, depth: 0, targetDepth: 7 },
+      lure: { x: 420, y: 260, depth: 0 },
       rodBend: 0,
       tension: 0,
       nibbleTimer: 0,
@@ -76,7 +74,7 @@ export class LanternCoveGame {
       particles: [],
     };
 
-    this.ui = new CoveUI({
+    this.ui = new ReefUI({
       onSelectSpot: (id) => this.setSpot(id),
       onCyclePhase: () => this.cyclePhase(),
       onGearAction: (cat, id) => this.handleGearAction(cat, id),
@@ -108,11 +106,9 @@ export class LanternCoveGame {
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Escape') {
-        if (this.ui.activeModal) {
-          this.ui.closeModal();
-          return;
-        }
+      if (e.code === 'Escape' && this.ui.activeModal) {
+        this.ui.closeModal();
+        return;
       }
       if (e.code === 'KeyB') {
         this.ui.toggleModal('shop', this.profile);
@@ -127,11 +123,11 @@ export class LanternCoveGame {
         return;
       }
       if (e.code === 'Digit1') {
-        this.setSpot('pier');
+        this.setSpot('shoals');
         return;
       }
       if (e.code === 'Digit2') {
-        this.setSpot('reef');
+        this.setSpot('dropoff');
         return;
       }
       if (e.code === 'Digit3') {
@@ -178,7 +174,7 @@ export class LanternCoveGame {
       this.sim.hooked = pickTargetFish(this.sim, spot, phase, gear, this.rng);
       this.sim.state = STATE.REELING;
       this.sim.tension = 0.28;
-      this.spawnSplash(this.sim.lure.x, WORLD.waterlineY + 2, 12, '#d8f4ff');
+      this.spawnSplash(this.sim.lure.x, WORLD.waterlineY + 2, 12, '#ffffff');
       this.audio.playSplash();
     }
   }
@@ -187,7 +183,7 @@ export class LanternCoveGame {
     this.holdingAction = false;
     if (this.sim.state === STATE.CHARGING) {
       const gear = getGearSet(this.profile.equipped);
-      startCast(this.sim, gear);
+      startCast(this.sim, gear, this.time);
       this.audio.playCast();
     }
   }
@@ -235,13 +231,13 @@ export class LanternCoveGame {
   spawnSplash(x, y, count, color) {
     for (let i = 0; i < count; i += 1) {
       this.sim.particles.push({
-        x: x + this.rng.range(-8, 8),
+        x: x + this.rng.range(-9, 9),
         y,
-        vx: this.rng.range(-65, 65),
-        vy: this.rng.range(-120, -25),
-        size: this.rng.range(2, 4.2),
-        life: this.rng.range(0.35, 0.7),
-        maxLife: 0.7,
+        vx: this.rng.range(-72, 72),
+        vy: this.rng.range(-125, -25),
+        size: this.rng.range(2.2, 4.5),
+        life: this.rng.range(0.35, 0.72),
+        maxLife: 0.72,
         color,
       });
     }
@@ -253,9 +249,8 @@ export class LanternCoveGame {
     const gear = getGearSet(this.profile.equipped);
 
     this.time += dt;
-    updateAmbientSchool(this.sim.school, dt, this.time, spot);
+    updateAmbientSchool(this.sim.school, dt, this.time);
 
-    // Update particles
     for (let i = this.sim.particles.length - 1; i >= 0; i -= 1) {
       const p = this.sim.particles[i];
       p.x += p.vx * dt;
@@ -286,41 +281,47 @@ export class LanternCoveGame {
         this.sim.state = STATE.SINKING;
         this.sim.lure.y = WORLD.waterlineY + 8;
         this.sim.lure.depth = 0.5;
-        this.sim.nibbleTimer = this.rng.range(1.6, 3.4) / (gear.lure.biteSpeed * phase.biteBonus);
-        this.spawnSplash(this.sim.lure.x, WORLD.waterlineY + 2, 10, '#e3f7ff');
+        this.sim.nibbleTimer = this.rng.range(1.5, 3.2) / (gear.lure.biteSpeed * phase.biteBonus);
+        this.spawnSplash(this.sim.lure.x, WORLD.waterlineY + 2, 12, '#ffffff');
         this.audio.playSplash();
       }
-    } else if (this.sim.state === STATE.SINKING) {
-      const maxAllowedDepth = Math.min(spot.maxDepth - 0.8, gear.line.maxDepth);
-      let sinkSpeed = gear.lure.sinkRate;
-      if (this.holdingDown) sinkSpeed *= 1.85;
-      if (this.holdingUp) sinkSpeed = -3.4;
+    } else if (this.sim.state === STATE.SINKING || this.sim.state === STATE.NIBBLING || this.sim.state === STATE.BITE) {
+      // Underwater current drift pushes lure horizontally based on current speed vs lure drag resistance
+      const driftRate = (spot.currentKnots * phase.currentMult * 18) / gear.lure.dragResistance;
+      this.sim.lure.x = Math.min(WORLD.width - 75, Math.max(WORLD.boatRightX + 75, this.sim.lure.x + driftRate * dt));
 
-      this.sim.lure.depth = Math.max(1.2, Math.min(maxAllowedDepth, this.sim.lure.depth + sinkSpeed * dt));
-      this.sim.lure.y = depthToY(this.sim.lure.depth, spot.maxDepth);
-      this.sim.rodBend = 0.14;
+      if (this.sim.state === STATE.SINKING) {
+        const maxAllowedDepth = Math.min(spot.maxDepth - 0.8, gear.line.maxDepth);
+        let sinkSpeed = gear.lure.sinkRate;
+        if (this.holdingDown) sinkSpeed *= 1.85;
+        if (this.holdingUp) sinkSpeed = -3.4;
 
-      this.sim.nibbleTimer -= dt;
-      if (this.sim.nibbleTimer <= 0) {
-        this.sim.state = STATE.NIBBLING;
-        this.sim.nibbleTimer = this.rng.range(0.55, 1.1);
-      }
-    } else if (this.sim.state === STATE.NIBBLING) {
-      this.sim.lure.y += Math.sin(this.time * 18) * 0.45;
-      this.sim.nibbleTimer -= dt;
-      if (this.sim.nibbleTimer <= 0) {
-        this.sim.state = STATE.BITE;
-        this.sim.biteTimer = 1.45;
-        this.sim.rodBend = 0.42;
-        this.audio.playBiteBell();
-      }
-    } else if (this.sim.state === STATE.BITE) {
-      this.sim.lure.y += Math.sin(this.time * 28) * 1.1;
-      this.sim.biteTimer -= dt;
-      if (this.sim.biteTimer <= 0) {
-        this.sim.state = STATE.SINKING;
-        this.sim.nibbleTimer = this.rng.range(1.5, 3.0);
+        this.sim.lure.depth = Math.max(1.2, Math.min(maxAllowedDepth, this.sim.lure.depth + sinkSpeed * dt));
+        this.sim.lure.y = depthToY(this.sim.lure.depth, spot.maxDepth);
         this.sim.rodBend = 0.14;
+
+        this.sim.nibbleTimer -= dt;
+        if (this.sim.nibbleTimer <= 0) {
+          this.sim.state = STATE.NIBBLING;
+          this.sim.nibbleTimer = this.rng.range(0.55, 1.05);
+        }
+      } else if (this.sim.state === STATE.NIBBLING) {
+        this.sim.lure.y += Math.sin(this.time * 18) * 0.45;
+        this.sim.nibbleTimer -= dt;
+        if (this.sim.nibbleTimer <= 0) {
+          this.sim.state = STATE.BITE;
+          this.sim.biteTimer = 1.45;
+          this.sim.rodBend = 0.42;
+          this.audio.playBiteBell();
+        }
+      } else {
+        this.sim.lure.y += Math.sin(this.time * 28) * 1.1;
+        this.sim.biteTimer -= dt;
+        if (this.sim.biteTimer <= 0) {
+          this.sim.state = STATE.SINKING;
+          this.sim.nibbleTimer = this.rng.range(1.4, 2.8);
+          this.sim.rodBend = 0.14;
+        }
       }
     } else if (this.sim.state === STATE.REELING && this.sim.hooked) {
       this.stepReelBattle(dt, spot, gear);
@@ -361,7 +362,7 @@ export class LanternCoveGame {
         fish.distance += dt * 32;
       }
       if (this.rng.next() < 0.25) {
-        this.spawnSplash(fish.x, Math.max(WORLD.waterlineY + 14, fish.y), 1, 'rgba(205, 244, 255, 0.75)');
+        this.spawnSplash(fish.x, Math.max(WORLD.waterlineY + 14, fish.y), 1, 'rgba(225, 250, 255, 0.85)');
       }
     } else {
       fish.facing = -1;
@@ -379,14 +380,13 @@ export class LanternCoveGame {
     fish.distance = Math.min(fish.maxDistance + 80, fish.distance);
     this.sim.rodBend = 0.22 + this.sim.tension * 0.65;
 
-    // Position hooked fish along pull line toward pier
     const frac = Math.max(0, Math.min(1.15, fish.distance / Math.max(1, fish.maxDistance)));
-    const anchorX = WORLD.pierRightX + 36;
-    const anchorY = WORLD.waterlineY + 24;
+    const anchorX = WORLD.boatRightX + 48;
+    const anchorY = WORLD.waterlineY + 26;
     fish.x = anchorX + (this.sim.lure.x - anchorX) * frac;
     fish.y = Math.min(
-      WORLD.height - 62,
-      Math.max(WORLD.waterlineY + 22, anchorY + (this.sim.lure.y - anchorY) * frac + Math.sin(this.time * 7) * 6)
+      WORLD.height - 64,
+      Math.max(WORLD.waterlineY + 24, anchorY + (this.sim.lure.y - anchorY) * frac + Math.sin(this.time * 7) * 6)
     );
 
     if (this.sim.tension >= 1.0) {
@@ -424,7 +424,7 @@ export class LanternCoveGame {
     this.profile.recentCatches.unshift(record);
     this.ui.showCatchToast(record, isRecord);
     this.ui.updateHud(this.profile, this.spotId, this.phaseId);
-    this.spawnSplash(WORLD.pierRightX + 44, WORLD.waterlineY + 4, 16, '#ffe59c');
+    this.spawnSplash(WORLD.boatRightX + 48, WORLD.waterlineY + 4, 16, '#fff4b8');
     this.audio.playCatchFanfare(fish.species.rarity === 'Rare' || fish.species.rarity === 'Mythic');
 
     this.sim.state = STATE.CAUGHT;
@@ -438,7 +438,7 @@ export class LanternCoveGame {
       const sample = rollFishSample(this.rng, species);
       const weight = entry.weight ?? sample.weight;
       const value = entry.value ?? sample.value;
-      const length = Math.round(24 + weight * 8.5);
+      const length = Math.round(28 + weight * 7.8);
       this.profile.catchCount += 1;
       this.profile.dayWorth += value;
       this.profile.coins += value;
@@ -462,85 +462,93 @@ export class LanternCoveGame {
     this.time = 3.2;
 
     if (shotName === 'battle') {
-      this.spotId = 'pier';
-      this.phaseId = 'dusk';
+      this.spotId = 'shoals';
+      this.phaseId = 'noon';
       this.refreshSchool();
       this.seedCatchHistory([
-        { speciesId: 'trout', weight: 2.35, value: 31, spotName: 'Lantern Pier', phaseName: 'Golden Dusk' },
-        { speciesId: 'needlefish', weight: 1.48, value: 34, spotName: 'Lantern Pier', phaseName: 'Golden Dusk' },
-        { speciesId: 'bream', weight: 6.12, value: 129, spotName: 'Shrine Reef', phaseName: 'Dawn Mist' },
+        { speciesId: 'parrotfish', weight: 2.8, value: 34, spotName: 'Sunglass Shoals', phaseName: 'High Noon Clarity' },
+        { speciesId: 'snapper', weight: 4.1, value: 44, spotName: 'Sunglass Shoals', phaseName: 'High Noon Clarity' },
+        { speciesId: 'trevally', weight: 9.8, value: 164, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
       ]);
-      const koi = getSpeciesById('koi');
+      const mahi = getSpeciesById('mahimahi');
       this.sim.state = STATE.REELING;
-      this.sim.lure.x = 760;
-      this.sim.lure.y = 485;
-      this.sim.tension = 0.44;
-      this.sim.rodBend = 0.62;
+      this.sim.lure.x = 790;
+      this.sim.lure.y = 465;
+      this.sim.tension = 0.42;
+      this.sim.rodBend = 0.64;
       this.sim.hooked = {
-        species: koi,
-        weight: 5.84,
-        length: 74,
-        value: 89,
-        x: 690,
-        y: 455,
+        species: mahi,
+        weight: 12.6,
+        length: 126,
+        value: 196,
+        x: 685,
+        y: 432,
         facing: -1,
-        distance: 210,
+        distance: 205,
         maxDistance: 520,
         surgeMode: 'glide',
         modeTimer: 1.4,
       };
-      this.spawnSplash(540, WORLD.waterlineY + 2, 16, '#ffe5a3');
-      this.spawnSplash(675, 452, 8, '#aef4ff');
+      this.spawnSplash(515, WORLD.waterlineY + 2, 18, '#ffffff');
+      this.spawnSplash(665, 430, 8, '#dcf9ff');
     } else if (shotName === 'bite') {
-      this.spotId = 'reef';
-      this.phaseId = 'starlit';
-      this.profile.equipped = { rod: 'ashwood', line: 'braided', lure: 'spoon' };
-      this.profile.owned = { rod: ['bamboo', 'ashwood'], line: ['silk', 'braided'], lure: ['bobber', 'spoon'] };
+      this.spotId = 'dropoff';
+      this.phaseId = 'tradewind';
+      this.profile.equipped = { rod: 'carbon', line: 'fluoro', lure: 'spoon' };
+      this.profile.owned = { rod: ['cedar', 'carbon'], line: ['mono', 'fluoro'], lure: ['feather', 'spoon'] };
       this.refreshSchool();
       this.seedCatchHistory([
-        { speciesId: 'snapper', weight: 5.4, value: 82, spotName: 'Shrine Reef', phaseName: 'Starlit Tide' },
-        { speciesId: 'jelly', weight: 3.15, value: 142, spotName: 'Shrine Reef', phaseName: 'Starlit Tide' },
+        { speciesId: 'grouper', weight: 7.4, value: 92, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
+        { speciesId: 'eagleray', weight: 14.8, value: 215, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
       ]);
       this.sim.state = STATE.BITE;
-      this.sim.lure.x = 740;
-      this.sim.lure.depth = 14.5;
-      this.sim.lure.y = depthToY(14.5, getSpotById('reef').maxDepth);
-      this.sim.rodBend = 0.46;
-      // Place an eager Crimson Snapper swimming right up to strike the Moonlit Spoon
-      const snapper = this.sim.school.find((f) => f.species.id === 'snapper') || this.sim.school[0];
-      if (snapper) {
-        snapper.species = getSpeciesById('snapper');
-        snapper.x = this.sim.lure.x + 36;
-        snapper.baseY = this.sim.lure.y + 2;
-        snapper.y = snapper.baseY;
-        snapper.facing = -1;
-        snapper.scale = 1.12;
+      this.sim.lure.x = 755;
+      this.sim.lure.depth = 14.8;
+      this.sim.lure.y = depthToY(14.8, getSpotById('dropoff').maxDepth);
+      this.sim.rodBend = 0.48;
+      const ray = this.sim.school[0];
+      if (ray) {
+        ray.species = getSpeciesById('eagleray');
+        ray.x = this.sim.lure.x + 42;
+        ray.baseY = this.sim.lure.y + 4;
+        ray.y = ray.baseY;
+        ray.facing = -1;
+        ray.scale = 1.18;
       }
-      this.spawnSplash(535, WORLD.waterlineY + 2, 12, '#b6f2ff');
+      const sword = this.sim.school[1];
+      if (sword) {
+        sword.species = getSpeciesById('swordfish');
+        sword.x = 1040;
+        sword.baseY = 585;
+        sword.y = 585;
+        sword.facing = -1;
+        sword.scale = 1.08;
+      }
+      this.spawnSplash(535, WORLD.waterlineY + 2, 12, '#ffffff');
     } else if (shotName === 'shop') {
-      this.spotId = 'pier';
-      this.phaseId = 'dusk';
+      this.spotId = 'shoals';
+      this.phaseId = 'noon';
       this.refreshSchool();
       this.seedCatchHistory([
-        { speciesId: 'trout', weight: 2.1, value: 28, spotName: 'Lantern Pier', phaseName: 'Golden Dusk' },
-        { speciesId: 'koi', weight: 4.9, value: 78, spotName: 'Lantern Pier', phaseName: 'Golden Dusk' },
-        { speciesId: 'sturgeon', weight: 10.6, value: 180, spotName: 'Shrine Reef', phaseName: 'Starlit Tide' },
+        { speciesId: 'parrotfish', weight: 2.6, value: 32, spotName: 'Sunglass Shoals', phaseName: 'High Noon Clarity' },
+        { speciesId: 'mahimahi', weight: 11.4, value: 182, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
+        { speciesId: 'trevally', weight: 8.5, value: 98, spotName: 'Sunglass Shoals', phaseName: 'High Noon Clarity' },
       ]);
-      this.profile.coins = 286;
-      this.profile.equipped = { rod: 'ashwood', line: 'silk', lure: 'bobber' };
-      this.profile.owned = { rod: ['bamboo', 'ashwood'], line: ['silk'], lure: ['bobber'] };
+      this.profile.coins = 312;
+      this.profile.equipped = { rod: 'carbon', line: 'mono', lure: 'feather' };
+      this.profile.owned = { rod: ['cedar', 'carbon'], line: ['mono'], lure: ['feather'] };
       this.ui.openModal('shop', this.profile);
     } else if (shotName === 'journal') {
       this.spotId = 'trench';
-      this.phaseId = 'dawn';
+      this.phaseId = 'breeze';
       this.refreshSchool();
       this.seedCatchHistory([
-        { speciesId: 'trout', weight: 2.45, value: 32, spotName: 'Lantern Pier', phaseName: 'Golden Dusk' },
-        { speciesId: 'catfish', weight: 4.82, value: 46, spotName: 'Lantern Pier', phaseName: 'Golden Dusk' },
-        { speciesId: 'koi', weight: 5.84, value: 89, spotName: 'Lantern Pier', phaseName: 'Golden Dusk' },
-        { speciesId: 'snapper', weight: 6.1, value: 92, spotName: 'Shrine Reef', phaseName: 'Starlit Tide' },
-        { speciesId: 'sturgeon', weight: 12.4, value: 188, spotName: 'Abyssal Trench', phaseName: 'Dawn Mist' },
-        { speciesId: 'oarfish', weight: 22.8, value: 365, spotName: 'Abyssal Trench', phaseName: 'Dawn Mist' },
+        { speciesId: 'parrotfish', weight: 2.9, value: 35, spotName: 'Sunglass Shoals', phaseName: 'High Noon Clarity' },
+        { speciesId: 'snapper', weight: 4.4, value: 48, spotName: 'Sunglass Shoals', phaseName: 'High Noon Clarity' },
+        { speciesId: 'grouper', weight: 8.1, value: 98, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
+        { speciesId: 'mahimahi', weight: 12.6, value: 196, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
+        { speciesId: 'eagleray', weight: 15.2, value: 214, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
+        { speciesId: 'swordfish', weight: 28.4, value: 355, spotName: 'Azure Trench', phaseName: 'Lagoon Breeze' },
       ]);
       this.ui.openModal('journal', this.profile);
     }

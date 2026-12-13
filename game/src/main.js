@@ -1,8 +1,8 @@
-// Bootstrap entrypoint for Lantern Cove: Golden Tide.
+// Bootstrap entrypoint for Sunglass Reef: Driftboat, Current Ribbons & Weigh-Scale.
 
-import { LanternCoveGame } from './game.js';
+import { SunglassReefGame } from './game.js';
 
-const canvas = document.getElementById('cove-canvas');
+const canvas = document.getElementById('reef-canvas');
 if (canvas) {
-  window.__lanternCove = new LanternCoveGame(canvas);
+  window.__sunglassReef = new SunglassReefGame(canvas);
 }

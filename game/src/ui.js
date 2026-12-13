@@ -1,9 +1,9 @@
-// Sky HUD, instant catch celebration toast, Dock Tackle Shop modal, and Catch Log / Species Guide modal.
+// Sky HUD, Brass Weigh-In toast, Sunglass Boatyard Tackle Shop modal, and Species Field Guide.
 
 import { LINES, LURES, RODS } from './gear.js';
 import { PHASES, SPECIES, SPOTS } from './species.js';
 
-export class CoveUI {
+export class ReefUI {
   constructor(handlers) {
     this.handlers = handlers;
     this.spotSwitcher = document.getElementById('spot-switcher');
@@ -11,6 +11,7 @@ export class CoveUI {
     this.catchesEl = document.getElementById('hud-catches');
     this.worthEl = document.getElementById('hud-worth');
     this.coinsEl = document.getElementById('hud-coins');
+    this.weighEl = document.getElementById('hud-weigh');
     this.shopBtn = document.getElementById('shop-btn');
     this.guideBtn = document.getElementById('guide-btn');
     this.muteBtn = document.getElementById('mute-btn');
@@ -55,6 +56,8 @@ export class CoveUI {
     this.catchesEl.textContent = String(profile.catchCount);
     this.worthEl.textContent = `$${profile.dayWorth}`;
     this.coinsEl.textContent = `$${profile.coins}`;
+    const last = profile.recentCatches[0];
+    this.weighEl.textContent = last ? `${last.weight} kg` : '—';
   }
 
   showCatchToast(catchRecord, isRecord) {
@@ -65,7 +68,7 @@ export class CoveUI {
       </div>
       <h3>${catchRecord.species.name}</h3>
       <div class="catch-toast-meta">
-        <span>${catchRecord.weight} kg · ${catchRecord.length} cm</span>
+        <span>Weigh-In: ${catchRecord.weight} kg · ${catchRecord.length} cm</span>
         <span>${catchRecord.spotName}</span>
       </div>
     `;
@@ -128,7 +131,7 @@ export class CoveUI {
 
     this.panelEl.innerHTML = `
       <div class="modal-header">
-        <h2>Dock Lantern Tackle Shop</h2>
+        <h2>Sunglass Boatyard Tackle Shop</h2>
         <div class="modal-summary">
           <span class="summary-chip">Day Worth: <strong>$${profile.dayWorth}</strong></span>
           <span class="summary-chip">Catches: <strong>${profile.catchCount}</strong></span>
@@ -137,9 +140,9 @@ export class CoveUI {
         </div>
       </div>
       <div class="shop-columns">
-        ${renderCol('Fishing Rods', RODS, 'rod', profile.equipped.rod)}
-        ${renderCol('Fishing Lines', LINES, 'line', profile.equipped.line)}
-        ${renderCol('Lures & Tackle', LURES, 'lure', profile.equipped.lure)}
+        ${renderCol('Driftboat Rods', RODS, 'rod', profile.equipped.rod)}
+        ${renderCol('Depth Lines', LINES, 'line', profile.equipped.line)}
+        ${renderCol('Current Lures', LURES, 'lure', profile.equipped.lure)}
       </div>
     `;
 
@@ -174,7 +177,7 @@ export class CoveUI {
 
     const recentRows =
       profile.recentCatches.length === 0
-        ? '<p class="log-meta">No catches landed yet today. Cast into the cove!</p>'
+        ? '<p class="log-meta">No catches weighed in yet today. Cast into Sunglass Reef!</p>'
         : profile.recentCatches
             .slice(0, 9)
             .map(
@@ -192,10 +195,10 @@ export class CoveUI {
 
     this.panelEl.innerHTML = `
       <div class="modal-header">
-        <h2>Catch Log &amp; Species Field Guide</h2>
+        <h2>Weigh-In Log &amp; Reef Field Guide</h2>
         <div class="modal-summary">
           <span class="summary-chip">Day Worth: <strong>$${profile.dayWorth}</strong></span>
-          <span class="summary-chip">Total Caught: <strong>${profile.catchCount}</strong></span>
+          <span class="summary-chip">Weighed In: <strong>${profile.catchCount}</strong></span>
           <span class="summary-chip">Species: <strong>${discovered} / ${SPECIES.length}</strong></span>
           <button class="close-btn" id="modal-close-btn" type="button">Close (Esc)</button>
         </div>
@@ -203,7 +206,7 @@ export class CoveUI {
       <div class="journal-layout">
         <div class="species-grid">${cards}</div>
         <div class="log-box">
-          <h3>Today's Haul Log</h3>
+          <h3>Today's Weigh-In Haul</h3>
           ${recentRows}
         </div>
       </div>
