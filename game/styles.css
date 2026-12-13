@@ -1,0 +1,479 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a1420;
+  color: #f6efe2;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#cove-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Compact sky-only HUD bar so the water stays 100% clear */
+#sky-hud {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.brand-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(18, 22, 36, 0.78);
+  border: 1px solid rgba(255, 206, 122, 0.45);
+  color: #ffd584;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  backdrop-filter: blur(6px);
+}
+
+.pill-switch {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(15, 20, 32, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+}
+
+.spot-btn, .pill-btn, .action-btn, .icon-btn {
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  color: #f3ead8;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.spot-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.spot-btn.active {
+  background: linear-gradient(135deg, #f29d4b, #d96b38);
+  color: #161214;
+  font-weight: 700;
+}
+
+.pill-btn {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(16, 22, 36, 0.76);
+  border: 1px solid rgba(158, 211, 255, 0.35);
+  font-size: 12px;
+  font-weight: 600;
+  color: #cde8ff;
+}
+
+.stat-pill {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(14, 19, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+}
+
+.stat-pill .stat-label {
+  color: #9fb2c7;
+  font-size: 11px;
+}
+
+.stat-pill strong {
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.stat-pill.gold {
+  border-color: rgba(255, 212, 102, 0.45);
+}
+
+.stat-pill.gold strong {
+  color: #ffd875;
+}
+
+.action-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(34, 42, 62, 0.85);
+  border: 1px solid rgba(255, 210, 125, 0.42);
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffe4a8;
+}
+
+.action-btn:hover, .pill-btn:hover, .icon-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(54, 66, 94, 0.92);
+}
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(16, 22, 36, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+
+/* Catch toast stays tucked in top-right sky corner */
+.catch-toast {
+  position: absolute;
+  top: 60px;
+  right: 16px;
+  width: 280px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(14, 20, 34, 0.92);
+  border: 1px solid rgba(255, 210, 118, 0.65);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  z-index: 12;
+  pointer-events: none;
+}
+
+.catch-toast.hidden {
+  display: none;
+}
+
+.catch-toast-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.rarity-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+}
+
+.rarity-Common { background: #2c4152; color: #cde2f5; }
+.rarity-Uncommon { background: #1e4d42; color: #8ff5d4; }
+.rarity-Rare { background: #4a2d6b; color: #e2b8ff; }
+.rarity-Mythic { background: #732724; color: #ffd475; }
+
+.catch-toast h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #fff5e1;
+}
+
+.catch-toast-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #b7c8da;
+  margin-top: 4px;
+}
+
+.catch-toast-value {
+  color: #ffd875;
+  font-weight: 700;
+}
+
+.dock-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(8, 13, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  color: #c5d4e4;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 9;
+}
+
+.dock-hint strong {
+  color: #ffd888;
+}
+
+/* Modal panels (Shop & Catch Log / Species Guide) */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 11, 20, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 20px;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-panel {
+  width: min(1040px, 95vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: linear-gradient(165deg, rgba(22, 29, 46, 0.97), rgba(13, 18, 30, 0.98));
+  border: 1px solid rgba(255, 210, 128, 0.45);
+  border-radius: 16px;
+  padding: 18px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 14px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #ffde96;
+}
+
+.modal-summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  color: #d6e2ef;
+}
+
+.summary-chip {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.summary-chip strong {
+  color: #ffd875;
+}
+
+.close-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3ead8;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.shop-columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.shop-col h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #9ec8f0;
+}
+
+.gear-card {
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 10px;
+}
+
+.gear-card.equipped {
+  border-color: rgba(255, 212, 102, 0.72);
+  background: rgba(255, 198, 92, 0.08);
+}
+
+.gear-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.gear-card-top strong {
+  font-size: 14px;
+  color: #fff5df;
+}
+
+.gear-desc {
+  font-size: 12px;
+  color: #b4c6d8;
+  margin: 0 0 9px;
+  line-height: 1.35;
+}
+
+.gear-btn {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: none;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.gear-btn.equip {
+  background: #2f5578;
+  color: #e6f3ff;
+}
+
+.gear-btn.buy {
+  background: linear-gradient(135deg, #f3b54d, #d87a34);
+  color: #1b1410;
+}
+
+.gear-btn.active {
+  background: rgba(114, 214, 165, 0.22);
+  color: #8bf5be;
+  cursor: default;
+}
+
+.gear-btn:disabled:not(.active) {
+  background: rgba(255, 255, 255, 0.08);
+  color: #7c8b9c;
+  cursor: not-allowed;
+}
+
+.journal-layout {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+}
+
+.species-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+
+.species-card {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.species-card.caught {
+  border-color: rgba(132, 224, 185, 0.42);
+  background: rgba(45, 118, 99, 0.12);
+}
+
+.species-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.species-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.species-card h4 {
+  margin: 0;
+  font-size: 13px;
+  color: #f8efdc;
+}
+
+.species-card p {
+  margin: 4px 0;
+  font-size: 11px;
+  color: #aabccf;
+}
+
+.species-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #ffd884;
+}
+
+.log-box {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.log-box h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #9ec8f0;
+}
+
+.log-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+}
+
+.log-row:last-child {
+  border-bottom: none;
+}
+
+.log-meta {
+  color: #9cb0c5;
+  font-size: 11px;
+}
