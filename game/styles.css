@@ -166,6 +166,38 @@ html, body {
   font-size: 13px;
 }
 
+/* Slim Harbor Charter strip tucked in top-left open sky */
+.charter-pill {
+  position: absolute;
+  top: 48px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(9, 26, 52, 0.82);
+  border: 1px solid rgba(255, 214, 110, 0.48);
+  font-size: 11px;
+  color: #e4f2ff;
+  pointer-events: none;
+  z-index: 9;
+}
+
+.charter-tag {
+  font-size: 10px;
+  font-weight: 800;
+  color: #161410;
+  background: #ffcf5c;
+  padding: 1px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+}
+
+.charter-pill strong {
+  color: #82f7d4;
+}
+
 /* Live Brass Weigh-In Toast tucked cleanly in top-right sky corner */
 .catch-toast {
   position: absolute;
@@ -284,23 +316,25 @@ html, body {
 
 .modal-header h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   color: #ffe084;
+  white-space: nowrap;
 }
 
 .modal-summary {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
-  font-size: 13px;
+  font-size: 12px;
   color: #dceaf7;
 }
 
 .summary-chip {
-  padding: 5px 10px;
+  padding: 5px 9px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
 }
 
 .summary-chip strong {
@@ -308,13 +342,14 @@ html, body {
 }
 
 .close-btn {
-  padding: 6px 12px;
+  padding: 6px 11px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
   cursor: pointer;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .shop-columns {

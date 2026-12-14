@@ -1,5 +1,6 @@
 // Sky HUD, Brass Weigh-In toast, Sunglass Boatyard Tackle Shop modal, and Species Field Guide.
 
+import { formatCharterProgress } from './charters.js';
 import { LINES, LURES, RODS } from './gear.js';
 import { PHASES, SPECIES, SPOTS } from './species.js';
 
@@ -12,6 +13,8 @@ export class ReefUI {
     this.worthEl = document.getElementById('hud-worth');
     this.coinsEl = document.getElementById('hud-coins');
     this.weighEl = document.getElementById('hud-weigh');
+    this.charterTextEl = document.getElementById('charter-text');
+    this.charterProgEl = document.getElementById('charter-progress');
     this.shopBtn = document.getElementById('shop-btn');
     this.guideBtn = document.getElementById('guide-btn');
     this.muteBtn = document.getElementById('mute-btn');
@@ -58,6 +61,9 @@ export class ReefUI {
     this.coinsEl.textContent = `$${profile.coins}`;
     const last = profile.recentCatches[0];
     this.weighEl.textContent = last ? `${last.weight} kg` : '—';
+    const { charter, progressText } = formatCharterProgress(profile.charter);
+    this.charterTextEl.textContent = `${charter.summary} · +$${charter.bonus}`;
+    this.charterProgEl.textContent = progressText;
   }
 
   showCatchToast(catchRecord, isRecord) {
@@ -129,13 +135,14 @@ export class ReefUI {
       return `<div class="shop-col"><h3>${title}</h3>${cards}</div>`;
     };
 
+    const { charter, progressText } = formatCharterProgress(profile.charter);
     this.panelEl.innerHTML = `
       <div class="modal-header">
-        <h2>Sunglass Boatyard Tackle Shop</h2>
+        <h2>Boatyard Tackle Shop</h2>
         <div class="modal-summary">
+          <span class="summary-chip">${charter.title}: <strong>${progressText} (+$${charter.bonus})</strong></span>
           <span class="summary-chip">Day Worth: <strong>$${profile.dayWorth}</strong></span>
-          <span class="summary-chip">Catches: <strong>${profile.catchCount}</strong></span>
-          <span class="summary-chip">Available Coins: <strong>$${profile.coins}</strong></span>
+          <span class="summary-chip">Coins: <strong>$${profile.coins}</strong></span>
           <button class="close-btn" id="modal-close-btn" type="button">Close (Esc)</button>
         </div>
       </div>
@@ -193,13 +200,14 @@ export class ReefUI {
             )
             .join('');
 
+    const { charter, progressText } = formatCharterProgress(profile.charter);
     this.panelEl.innerHTML = `
       <div class="modal-header">
-        <h2>Weigh-In Log &amp; Reef Field Guide</h2>
+        <h2>Weigh-In &amp; Field Guide</h2>
         <div class="modal-summary">
+          <span class="summary-chip">${charter.title}: <strong>${progressText} (+$${charter.bonus})</strong></span>
           <span class="summary-chip">Day Worth: <strong>$${profile.dayWorth}</strong></span>
-          <span class="summary-chip">Weighed In: <strong>${profile.catchCount}</strong></span>
-          <span class="summary-chip">Species: <strong>${discovered} / ${SPECIES.length}</strong></span>
+          <span class="summary-chip">Species: <strong>${discovered}/${SPECIES.length}</strong></span>
           <button class="close-btn" id="modal-close-btn" type="button">Close (Esc)</button>
         </div>
       </div>

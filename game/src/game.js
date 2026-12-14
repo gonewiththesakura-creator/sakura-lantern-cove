@@ -1,6 +1,7 @@
 // Core simulation, current drift mechanics, input controller, and deterministic shot staging.
 
 import { CoveAudio } from './audio.js';
+import { createCharterState, recordCharterCatch } from './charters.js';
 import { getGearSet, LINES, LURES, RODS } from './gear.js';
 import {
   createAmbientSchool,
@@ -52,6 +53,7 @@ export class SunglassReefGame {
       bestWeights: {},
       speciesCounts: {},
       recentCatches: [],
+      charter: createCharterState(),
     };
 
     this.sim = {
@@ -422,6 +424,11 @@ export class SunglassReefGame {
       phaseName: phase.name,
     };
     this.profile.recentCatches.unshift(record);
+    const charterRes = recordCharterCatch(this.profile.charter, fish.species.id);
+    if (charterRes.completed) {
+      this.profile.coins += charterRes.bonus;
+      this.profile.dayWorth += charterRes.bonus;
+    }
     this.ui.showCatchToast(record, isRecord);
     this.ui.updateHud(this.profile, this.spotId, this.phaseId);
     this.spawnSplash(WORLD.boatRightX + 48, WORLD.waterlineY + 4, 16, '#fff4b8');
@@ -454,6 +461,11 @@ export class SunglassReefGame {
         spotName: entry.spotName,
         phaseName: entry.phaseName,
       });
+      const charterRes = recordCharterCatch(this.profile.charter, species.id);
+      if (charterRes.completed) {
+        this.profile.coins += charterRes.bonus;
+        this.profile.dayWorth += charterRes.bonus;
+      }
     }
   }
 

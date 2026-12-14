@@ -1,4 +1,6 @@
-// Sunlit high-contrast Canvas 2D renderer for Sunglass Reef: Driftboat, Current Ribbons & Weigh-Scale.
+// Sunlit coastal marine diorama renderer for Sunglass Reef v3:
+// Sleek diegetic horizon tension arc, planked driftboat & outrigger, palms & cliffs,
+// giant clams, rising bubble streams, sonar pings, and multi-part anatomical fish art.
 
 import { computeRodTip, depthToY, getBoatPose, STATE, WORLD } from './physics.js';
 
@@ -14,8 +16,9 @@ export class ReefRenderer {
 
     this.drawSunlitSky(ctx, spot, phase, time);
     this.drawWaterAndCaustics(ctx, spot, phase, time);
+    this.drawSonarPings(ctx, sim, time);
     this.drawCurrentRibbonsAndThermocline(ctx, spot, phase, time);
-    this.drawSeafloorAndCorals(ctx, spot, time);
+    this.drawSeafloorAndEcosystem(ctx, spot, time);
     this.drawAmbientFish(ctx, sim.school, time);
     this.drawWaterTags(ctx, spot, phase);
     this.drawDriftboatAndAngler(ctx, sim, gear, time);
@@ -33,7 +36,7 @@ export class ReefRenderer {
     }
 
     this.drawParticles(ctx, sim.particles);
-    this.drawSkyIndicators(ctx, sim, spot, time);
+    this.drawHorizonIndicators(ctx, sim, spot, time);
   }
 
   drawSunlitSky(ctx, spot, phase, time) {
@@ -45,15 +48,15 @@ export class ReefRenderer {
     ctx.fillRect(0, 0, WORLD.width, WORLD.waterlineY);
 
     // Bright tropical sun & warm halo
-    const sunX = spot.id === 'shoals' ? 845 : spot.id === 'dropoff' ? 910 : 770;
-    const sunY = 124;
-    const halo = ctx.createRadialGradient(sunX, sunY, 14, sunX, sunY, 155);
+    const sunX = spot.id === 'shoals' ? 830 : spot.id === 'dropoff' ? 890 : 760;
+    const sunY = 122;
+    const halo = ctx.createRadialGradient(sunX, sunY, 14, sunX, sunY, 165);
     halo.addColorStop(0, phase.sunColor);
-    halo.addColorStop(0.35, 'rgba(255, 240, 175, 0.42)');
-    halo.addColorStop(1, 'rgba(255, 240, 175, 0)');
+    halo.addColorStop(0.36, 'rgba(255, 238, 170, 0.44)');
+    halo.addColorStop(1, 'rgba(255, 238, 170, 0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(sunX, sunY, 155, 0, Math.PI * 2);
+    ctx.arc(sunX, sunY, 165, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = phase.sunColor;
@@ -62,60 +65,73 @@ export class ReefRenderer {
     ctx.fill();
 
     // Crisp sunlit cumulus clouds
-    this.drawCloud(ctx, 290 + Math.sin(time * 0.12) * 14, 112, 1.05, phase.cloudAlpha);
-    this.drawCloud(ctx, 560 + Math.cos(time * 0.1) * 12, 96, 0.85, phase.cloudAlpha * 0.9);
-    this.drawCloud(ctx, 1085 + Math.sin(time * 0.08) * 10, 102, 0.92, phase.cloudAlpha * 0.92);
+    this.drawCloud(ctx, 290 + Math.sin(time * 0.12) * 14, 118, 1.04, phase.cloudAlpha);
+    this.drawCloud(ctx, 645 + Math.cos(time * 0.1) * 12, 102, 0.84, phase.cloudAlpha * 0.9);
+    this.drawCloud(ctx, 1045 + Math.sin(time * 0.08) * 10, 106, 0.9, phase.cloudAlpha * 0.92);
 
-    // Distant horizon island ridge
+    // Distant horizon volcanic ridge
     ctx.fillStyle = '#5c91b8';
     ctx.beginPath();
     ctx.moveTo(0, WORLD.waterlineY);
     ctx.lineTo(0, 224);
-    ctx.quadraticCurveTo(180, 198, 360, 226);
-    ctx.quadraticCurveTo(540, 206, 720, 232);
-    ctx.lineTo(720, WORLD.waterlineY);
+    ctx.quadraticCurveTo(185, 196, 370, 226);
+    ctx.quadraticCurveTo(550, 204, 735, 234);
+    ctx.lineTo(735, WORLD.waterlineY);
     ctx.closePath();
     ctx.fill();
 
-    // Painted limestone coastal cliff + red-and-white Coastal Lighthouse on right headland
-    ctx.fillStyle = '#cbb38a';
+    // Sculpted sandy cove beach & terracotta cliffside ledge on right headland
+    ctx.fillStyle = '#d9b589';
     ctx.beginPath();
-    ctx.moveTo(860, WORLD.waterlineY);
-    ctx.lineTo(915, 214);
-    ctx.lineTo(1045, 194);
+    ctx.moveTo(855, WORLD.waterlineY);
+    ctx.quadraticCurveTo(915, 240, 960, 226);
+    ctx.lineTo(1060, 196);
     ctx.lineTo(1185, 186);
     ctx.lineTo(1280, 196);
     ctx.lineTo(1280, WORLD.waterlineY);
     ctx.closePath();
     ctx.fill();
 
-    // Cliff highlight & lush green cap
-    ctx.fillStyle = '#e8d4ae';
+    // Terracotta cliff shadow facets + sandy beach highlight
+    ctx.fillStyle = '#b97b56';
     ctx.beginPath();
-    ctx.moveTo(915, 214);
-    ctx.lineTo(1045, 194);
-    ctx.lineTo(1030, WORLD.waterlineY);
-    ctx.lineTo(860, WORLD.waterlineY);
+    ctx.moveTo(1045, 196);
+    ctx.lineTo(1185, 186);
+    ctx.lineTo(1280, 196);
+    ctx.lineTo(1280, WORLD.waterlineY);
+    ctx.lineTo(1025, WORLD.waterlineY);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#4f9c67';
+    ctx.fillStyle = '#f2dcb3';
     ctx.beginPath();
-    ctx.moveTo(912, 215);
-    ctx.quadraticCurveTo(1055, 182, 1280, 196);
+    ctx.moveTo(855, WORLD.waterlineY);
+    ctx.quadraticCurveTo(920, 236, 985, 244);
+    ctx.lineTo(1025, WORLD.waterlineY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Lush emerald headland cap
+    ctx.fillStyle = '#43965e';
+    ctx.beginPath();
+    ctx.moveTo(955, 226);
+    ctx.quadraticCurveTo(1065, 180, 1280, 195);
     ctx.lineTo(1280, 206);
-    ctx.quadraticCurveTo(1060, 195, 922, 222);
+    ctx.quadraticCurveTo(1070, 195, 964, 232);
     ctx.closePath();
     ctx.fill();
 
-    this.drawLighthouse(ctx, 1142, 189, time);
+    // Swaying coastal palm silhouettes & lighthouse
+    this.drawPalmTree(ctx, 1085, 198, 0.95, time);
+    this.drawPalmTree(ctx, 1212, 194, 0.82, time + 1.4);
+    this.drawLighthouse(ctx, 1148, 190, time);
   }
 
   drawCloud(ctx, x, y, scale, alpha) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
-    ctx.fillStyle = `rgba(255, 252, 245, ${alpha})`;
+    ctx.fillStyle = `rgba(255, 252, 246, ${alpha})`;
     ctx.beginPath();
     ctx.arc(0, 0, 22, 0, Math.PI * 2);
     ctx.arc(24, -6, 26, 0, Math.PI * 2);
@@ -125,9 +141,36 @@ export class ReefRenderer {
     ctx.restore();
   }
 
+  drawPalmTree(ctx, x, baseY, scale, time) {
+    ctx.save();
+    ctx.translate(x, baseY);
+    ctx.scale(scale, scale);
+    const sway = Math.sin(time * 1.4) * 2.5;
+    ctx.strokeStyle = '#5c4128';
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-8, -22, -4 + sway, -44);
+    ctx.stroke();
+
+    const tx = -4 + sway;
+    const ty = -44;
+    ctx.fillStyle = '#2d7545';
+    for (const [ang, len] of [[-2.6, 22], [-1.9, 24], [-0.9, 24], [-0.2, 21], [0.5, 19]]) {
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.ellipse(len * 0.5, 0, len * 0.5, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   drawLighthouse(ctx, cx, baseY, time) {
     ctx.save();
-    // Tower body (white base with red bands)
     ctx.fillStyle = '#f8fafc';
     ctx.beginPath();
     ctx.moveTo(cx - 12, baseY);
@@ -137,7 +180,6 @@ export class ReefRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Crisp red coastal stripes
     ctx.fillStyle = '#d93d35';
     ctx.beginPath();
     ctx.moveTo(cx - 10.5, baseY - 14);
@@ -155,7 +197,6 @@ export class ReefRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Gallery deck & lantern dome
     ctx.fillStyle = '#1f2b3d';
     ctx.fillRect(cx - 10, baseY - 67, 20, 4);
     ctx.fillStyle = '#ffe585';
@@ -168,13 +209,12 @@ export class ReefRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Subtle rotating glint
-    const glint = 0.22 + 0.14 * Math.sin(time * 2.2);
+    const glint = 0.24 + 0.14 * Math.sin(time * 2.2);
     ctx.fillStyle = `rgba(255, 244, 175, ${glint})`;
     ctx.beginPath();
     ctx.moveTo(cx - 5, baseY - 72);
-    ctx.lineTo(cx - 90, baseY - 94);
-    ctx.lineTo(cx - 90, baseY - 54);
+    ctx.lineTo(cx - 94, baseY - 96);
+    ctx.lineTo(cx - 94, baseY - 54);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
@@ -188,7 +228,7 @@ export class ReefRenderer {
     ctx.fillStyle = waterGrad;
     ctx.fillRect(0, WORLD.waterlineY, WORLD.width, WORLD.height - WORLD.waterlineY);
 
-    // Sparkling sunlit caustic light shafts
+    // Caustic light shafts
     ctx.save();
     for (let i = 0; i < 6; i += 1) {
       const bx = 290 + i * 175 + Math.sin(time * 0.55 + i) * 16;
@@ -206,8 +246,8 @@ export class ReefRenderer {
       ctx.fill();
     }
 
-    // Crisp sunlit wave surface & foam crest
-    ctx.strokeStyle = 'rgba(255, 252, 230, 0.85)';
+    // Crisp wave crest & surface sparkles
+    ctx.strokeStyle = 'rgba(255, 252, 232, 0.88)';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     for (let x = 0; x <= WORLD.width; x += 14) {
@@ -217,13 +257,35 @@ export class ReefRenderer {
     }
     ctx.stroke();
 
-    // Sun sparkle reflections on surface
-    const sunX = spot.id === 'shoals' ? 845 : spot.id === 'dropoff' ? 910 : 770;
+    const sunX = spot.id === 'shoals' ? 830 : spot.id === 'dropoff' ? 890 : 760;
     for (let i = 0; i < 8; i += 1) {
       const sy = WORLD.waterlineY + 8 + i * 6.5;
       const w = 62 - i * 5 + Math.sin(time * 3.2 + i) * 10;
       ctx.fillStyle = `rgba(255, 248, 205, ${0.42 - i * 0.04})`;
       ctx.fillRect(sunX - w * 0.5 + Math.sin(time * 2.2 + i) * 8, sy, w, 2.4);
+    }
+    ctx.restore();
+  }
+
+  drawSonarPings(ctx, sim, time) {
+    if (sim.state !== STATE.REELING && sim.state !== STATE.BITE && sim.state !== STATE.SINKING) return;
+    const boat = getBoatPose(time);
+    const originX = boat.x + 28;
+    const originY = WORLD.waterlineY + 18;
+    const targetX = sim.hooked ? sim.hooked.x : sim.lure.x;
+    const targetY = sim.hooked ? sim.hooked.y : sim.lure.y;
+    const angle = Math.atan2(targetY - originY, targetX - originX);
+
+    ctx.save();
+    for (let i = 0; i < 3; i += 1) {
+      const pulse = ((time * 0.85 + i * 0.33) % 1);
+      const r = 65 + pulse * 290;
+      const alpha = (1 - pulse) * 0.32;
+      ctx.strokeStyle = sim.state === STATE.BITE ? `rgba(255, 224, 128, ${alpha * 1.25})` : `rgba(140, 245, 255, ${alpha})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(originX, originY, r, angle - 0.24, angle + 0.24);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -234,15 +296,13 @@ export class ReefRenderer {
     const dir = currentKnots >= 0 ? 1 : -1;
     const speed = Math.abs(currentKnots) * 48;
 
-    // Flowing underwater Current Drift Ribbons
     for (let r = 0; r < 5; r += 1) {
       const baseY = WORLD.waterlineY + 72 + r * 68;
       const offset = ((time * speed * dir + r * 210) % 1360 + 1360) % 1360 - 80;
       const ribbonLen = 175;
-
       const grad = ctx.createLinearGradient(offset, baseY, offset + ribbonLen * dir, baseY);
       grad.addColorStop(0, 'rgba(175, 248, 255, 0)');
-      grad.addColorStop(0.5, 'rgba(195, 250, 255, 0.34)');
+      grad.addColorStop(0.5, 'rgba(205, 252, 255, 0.36)');
       grad.addColorStop(1, 'rgba(175, 248, 255, 0)');
 
       ctx.strokeStyle = grad;
@@ -256,10 +316,9 @@ export class ReefRenderer {
       }
       ctx.stroke();
 
-      // Directional chevron arrow at ribbon tip
       const ax = offset + ribbonLen * 0.52 * dir;
       const ay = baseY + Math.sin(3.1 + time * 3.5 + r) * 5;
-      ctx.strokeStyle = 'rgba(215, 252, 255, 0.45)';
+      ctx.strokeStyle = 'rgba(220, 252, 255, 0.48)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(ax - 6 * dir, ay - 4);
@@ -268,10 +327,9 @@ export class ReefRenderer {
       ctx.stroke();
     }
 
-    // Crisp Thermocline Layer line across deep shelf
     if (spot.thermoclineDepth < spot.maxDepth) {
       const thermoY = depthToY(spot.thermoclineDepth, spot.maxDepth);
-      ctx.strokeStyle = 'rgba(128, 238, 255, 0.42)';
+      ctx.strokeStyle = 'rgba(128, 238, 255, 0.46)';
       ctx.lineWidth = 1.6;
       ctx.setLineDash([10, 8]);
       ctx.beginPath();
@@ -280,7 +338,6 @@ export class ReefRenderer {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-
     ctx.restore();
   }
 
@@ -291,31 +348,30 @@ export class ReefRenderer {
 
     if (spot.thermoclineDepth < spot.maxDepth) {
       const thermoY = depthToY(spot.thermoclineDepth, spot.maxDepth);
-      ctx.fillStyle = 'rgba(7, 36, 66, 0.86)';
-      ctx.strokeStyle = 'rgba(128, 238, 255, 0.45)';
+      ctx.fillStyle = 'rgba(7, 36, 66, 0.88)';
+      ctx.strokeStyle = 'rgba(128, 238, 255, 0.5)';
       ctx.lineWidth = 1;
       this.roundRect(ctx, WORLD.width - 174, thermoY - 24, 158, 20, 10, true, true);
-      ctx.fillStyle = '#a8f0ff';
+      ctx.fillStyle = '#b4f3ff';
       ctx.font = 'bold 10px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`THERMOCLINE ${spot.thermoclineDepth}m`, WORLD.width - 95, thermoY - 10);
     }
 
     const knText = `${currentKnots >= 0 ? '+' : ''}${currentKnots.toFixed(1)} kn ${dir > 0 ? 'EAST →' : '← WEST'}`;
-    ctx.fillStyle = 'rgba(8, 42, 74, 0.86)';
-    ctx.strokeStyle = 'rgba(155, 240, 255, 0.4)';
+    ctx.fillStyle = 'rgba(8, 42, 74, 0.88)';
+    ctx.strokeStyle = 'rgba(155, 240, 255, 0.45)';
     ctx.lineWidth = 1;
     this.roundRect(ctx, WORLD.width - 174, WORLD.waterlineY + 12, 158, 22, 11, true, true);
-    ctx.fillStyle = '#c8f6ff';
+    ctx.fillStyle = '#ccf7ff';
     ctx.font = 'bold 10px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`CURRENT ${knText}`, WORLD.width - 95, WORLD.waterlineY + 26);
     ctx.restore();
   }
 
-  drawSeafloorAndCorals(ctx, spot, time) {
+  drawSeafloorAndEcosystem(ctx, spot, time) {
     ctx.save();
-    // Sunlit sandy reef floor
     ctx.fillStyle = spot.sandColor;
     ctx.beginPath();
     ctx.moveTo(0, WORLD.height);
@@ -327,7 +383,6 @@ export class ReefRenderer {
       ctx.lineTo(1060, WORLD.height - 48);
       ctx.lineTo(1280, WORLD.height - 42);
     } else if (spot.id === 'dropoff') {
-      // Dramatic reef ledge dropping into cerulean canyon
       ctx.lineTo(410, WORLD.height - 96);
       ctx.lineTo(495, WORLD.height - 32);
       ctx.quadraticCurveTo(790, WORLD.height - 20, 1280, WORLD.height - 42);
@@ -339,7 +394,7 @@ export class ReefRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Sand shade layer
+    // Sculpted sandy ripple contours
     ctx.fillStyle = spot.sandShade;
     ctx.beginPath();
     ctx.moveTo(0, WORLD.height);
@@ -350,13 +405,13 @@ export class ReefRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Colorful brain coral mounds & staghorn coral fans
+    // Branching staghorn coral fans & grooved brain corals
     const corals = [
-      { x: 330, y: WORLD.height - 50, color: '#f26a63', type: 'brain', r: 22 },
-      { x: 520, y: WORLD.height - 44, color: '#ff9f43', type: 'stag', r: 28 },
-      { x: 760, y: WORLD.height - 46, color: '#e85d9e', type: 'brain', r: 24 },
-      { x: 965, y: WORLD.height - 56, color: '#ff7f50', type: 'stag', r: 30 },
-      { x: 1130, y: WORLD.height - 48, color: '#a86add', type: 'brain', r: 22 },
+      { x: 325, y: WORLD.height - 50, color: '#f26a63', type: 'brain', r: 23 },
+      { x: 515, y: WORLD.height - 44, color: '#ff9f43', type: 'stag', r: 30 },
+      { x: 755, y: WORLD.height - 46, color: '#e85d9e', type: 'brain', r: 24 },
+      { x: 965, y: WORLD.height - 56, color: '#ff7f50', type: 'stag', r: 32 },
+      { x: 1135, y: WORLD.height - 48, color: '#a86add', type: 'brain', r: 22 },
     ];
     for (const c of corals) {
       ctx.fillStyle = c.color;
@@ -364,7 +419,7 @@ export class ReefRenderer {
         ctx.beginPath();
         ctx.arc(c.x, c.y, c.r, Math.PI, 0);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 240, 220, 0.35)';
+        ctx.strokeStyle = 'rgba(255, 244, 225, 0.42)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(c.x, c.y - 3, c.r * 0.65, Math.PI * 1.1, Math.PI * 1.9);
@@ -373,13 +428,38 @@ export class ReefRenderer {
         ctx.strokeStyle = c.color;
         ctx.lineWidth = 5;
         ctx.lineCap = 'round';
-        for (const ang of [-0.5, 0, 0.5]) {
+        for (const ang of [-0.55, 0, 0.55]) {
+          const tipX = c.x + Math.sin(ang) * c.r;
+          const tipY = c.y - Math.cos(ang) * c.r;
           ctx.beginPath();
           ctx.moveTo(c.x, c.y + 6);
-          ctx.lineTo(c.x + Math.sin(ang) * c.r, c.y - Math.cos(ang) * c.r);
+          ctx.lineTo(tipX, tipY);
           ctx.stroke();
+          // Forked branch tips
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(tipX * 0.6 + c.x * 0.4, tipY * 0.6 + c.y * 0.4);
+          ctx.lineTo(tipX + (ang >= 0 ? 7 : -7), tipY - 6);
+          ctx.stroke();
+          ctx.lineWidth = 5;
         }
       }
+    }
+
+    // Giant fluted clams with glowing turquoise mantles & pearls
+    for (const [cx, cy] of [[635, WORLD.height - 38], [1045, WORLD.height - 44]]) {
+      ctx.fillStyle = '#d4c3b0';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 18, 9, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.fillStyle = '#24b4c4';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 2, 14, 4.5, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#fff9eb';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 3, 2.8, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Swaying sea kelp
@@ -405,6 +485,19 @@ export class ReefRenderer {
         ctx.fill();
       }
     }
+
+    // Rising oxygen bubble streams beside caustics
+    for (const bx of [330, 635, 965]) {
+      for (let b = 0; b < 5; b += 1) {
+        const by = WORLD.height - 52 - ((time * 38 + b * 68) % 360);
+        const rx = bx + Math.sin(time * 3 + b + bx) * 5;
+        ctx.strokeStyle = 'rgba(215, 250, 255, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(rx, by, 2.5 + (b % 2), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
     ctx.restore();
   }
 
@@ -414,24 +507,35 @@ export class ReefRenderer {
     ctx.translate(boat.x, boat.y);
     ctx.rotate(boat.tilt);
 
-    // Water shadow beneath hull
     ctx.fillStyle = 'rgba(6, 36, 68, 0.35)';
     ctx.beginPath();
-    ctx.ellipse(0, 14, 98, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 15, 102, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Wooden tackle crate & brass lamp on stern/bow
+    // Outrigger spar & float
+    ctx.strokeStyle = '#c89b62';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-42, -8);
+    ctx.lineTo(-56, 12);
+    ctx.moveTo(-12, -8);
+    ctx.lineTo(-22, 12);
+    ctx.stroke();
+    ctx.fillStyle = '#e5a95c';
+    ctx.beginPath();
+    ctx.roundRect(-72, 10, 62, 6, 3);
+    ctx.fill();
+
+    // Brass-trimmed tackle chest & deck lamp
     ctx.fillStyle = '#a86534';
-    ctx.fillRect(-62, -24, 30, 16);
-    ctx.strokeStyle = '#633718';
+    ctx.fillRect(-62, -26, 32, 17);
+    ctx.strokeStyle = '#ffd566';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(-62, -24, 30, 16);
-
-    // Small brass deck lamp
+    ctx.strokeRect(-62, -26, 32, 17);
     ctx.fillStyle = '#f2b840';
-    ctx.fillRect(-74, -20, 7, 10);
+    ctx.fillRect(-75, -21, 7, 11);
 
-    // Sun-hatted angler bracing rod
+    // Articulated sun-hatted angler bracing rod
     ctx.fillStyle = '#244f7a';
     ctx.beginPath();
     ctx.moveTo(8, -8);
@@ -440,7 +544,15 @@ export class ReefRenderer {
     ctx.lineTo(34, -8);
     ctx.closePath();
     ctx.fill();
-    // Head & wide woven coastal sun hat
+    // Arms gripping rod handle
+    ctx.strokeStyle = '#e5b38a';
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(27, -34);
+    ctx.lineTo(36, -26);
+    ctx.stroke();
+
     ctx.fillStyle = '#e5b38a';
     ctx.beginPath();
     ctx.arc(22, -47, 7, 0, Math.PI * 2);
@@ -453,11 +565,10 @@ export class ReefRenderer {
     ctx.beginPath();
     ctx.arc(22, -53, 8, Math.PI, 0);
     ctx.fill();
-    // Crimson hat band
     ctx.fillStyle = '#d9483b';
     ctx.fillRect(14, -55, 16, 2.5);
 
-    // Painted wooden coastal skiff hull
+    // Painted wooden skiff hull with curved timber strakes
     ctx.fillStyle = '#8c4c27';
     ctx.beginPath();
     ctx.moveTo(-88, -10);
@@ -469,23 +580,30 @@ export class ReefRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Crisp white & coral gunwale trim
+    // Timber hull plank strakes
+    ctx.strokeStyle = 'rgba(54, 24, 10, 0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-84, 0);
+    ctx.quadraticCurveTo(0, 3, 86, 0);
+    ctx.moveTo(-80, 7);
+    ctx.quadraticCurveTo(0, 10, 78, 7);
+    ctx.stroke();
+
     ctx.fillStyle = '#f7f4eb';
     ctx.fillRect(-86, -12, 164, 5);
     ctx.fillStyle = '#e86446';
     ctx.fillRect(-83, -6, 161, 3.5);
 
-    // Boat hull water-foam ripple
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(-96, 14);
     ctx.quadraticCurveTo(0, 18, 98, 12);
     ctx.stroke();
-
     ctx.restore();
 
-    // Flexing rod rendered in world coords from boat tip
+    // Flexing rod & spinning brass reel
     const tip = computeRodTip(sim.rodBend, time);
     ctx.save();
     ctx.strokeStyle = gear.rod.color;
@@ -495,6 +613,15 @@ export class ReefRenderer {
     ctx.moveTo(tip.baseX, tip.baseY);
     ctx.quadraticCurveTo(tip.baseX + 54, tip.baseY - 60, tip.x, tip.y);
     ctx.stroke();
+
+    // Spinning brass reel at rod base
+    ctx.fillStyle = '#f2c14e';
+    ctx.beginPath();
+    ctx.arc(tip.baseX + 10, tip.baseY - 6, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#734a14';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -503,7 +630,7 @@ export class ReefRenderer {
     const tip = computeRodTip(0, time);
     const targetX = Math.min(WORLD.width - 105, WORLD.boatRightX + 145 + power * 635 * Math.min(1.22, gear.rod.castPower));
     ctx.save();
-    ctx.fillStyle = 'rgba(255, 238, 145, 0.9)';
+    ctx.fillStyle = 'rgba(255, 238, 145, 0.92)';
     for (let i = 1; i <= 12; i += 1) {
       const t = i / 12;
       const px = tip.x + (targetX - tip.x) * t;
@@ -526,27 +653,33 @@ export class ReefRenderer {
     ctx.lineWidth = sim.tension > 0.74 ? 2.4 : 1.8;
     ctx.beginPath();
     ctx.moveTo(tip.x, tip.y);
-    const sag = Math.max(0, (1 - sim.tension) * 20);
+    const sag = Math.max(0, (1 - sim.tension) * 18);
     ctx.quadraticCurveTo((tip.x + lx) * 0.5, (tip.y + ly) * 0.5 + sag, lx, ly);
     ctx.stroke();
 
-    // Surface line entry ripples
+    // Surface entry ripples + spray burst when battling/biting
     if (ly > WORLD.waterlineY + 2) {
       const sx = tip.x + ((lx - tip.x) * (WORLD.waterlineY - tip.y)) / (ly - tip.y);
-      ctx.strokeStyle = sim.state === STATE.BITE ? 'rgba(255, 232, 118, 0.95)' : 'rgba(255, 255, 255, 0.72)';
-      ctx.lineWidth = sim.state === STATE.BITE ? 2.4 : 1.6;
+      ctx.strokeStyle = sim.state === STATE.BITE ? 'rgba(255, 232, 118, 0.95)' : 'rgba(255, 255, 255, 0.76)';
+      ctx.lineWidth = sim.state === STATE.BITE ? 2.4 : 1.7;
       ctx.beginPath();
       ctx.ellipse(sx, WORLD.waterlineY + 1, 15 + Math.sin(time * 5) * 3, 4, 0, 0, Math.PI * 2);
       ctx.stroke();
       if (sim.state === STATE.BITE || sim.state === STATE.REELING) {
-        ctx.strokeStyle = 'rgba(255, 240, 175, 0.5)';
+        ctx.strokeStyle = 'rgba(255, 240, 175, 0.55)';
         ctx.beginPath();
-        ctx.ellipse(sx, WORLD.waterlineY + 1, 29 + Math.sin(time * 6) * 4, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, WORLD.waterlineY + 1, 30 + Math.sin(time * 6) * 4, 7.5, 0, 0, Math.PI * 2);
         ctx.stroke();
+        // Crisp surface spray droplets
+        ctx.fillStyle = 'rgba(245, 252, 255, 0.85)';
+        for (const [dx, dy, r] of [[-14, -9, 2.2], [-6, -15, 2.5], [7, -14, 2.3], [16, -8, 2.0]]) {
+          ctx.beginPath();
+          ctx.arc(sx + dx, WORLD.waterlineY + dy + Math.sin(time * 8 + dx) * 2, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
 
-    // Lure graphic
     if (!sim.hooked) {
       if (sim.state === STATE.BITE) {
         const g = ctx.createRadialGradient(lx, ly, 4, lx, ly, 36);
@@ -571,23 +704,23 @@ export class ReefRenderer {
 
   drawAmbientFish(ctx, school, time) {
     for (const fish of school) {
-      this.drawSpeciesShape(ctx, fish.species, fish.x, fish.y, fish.facing, fish.scale, time + fish.phaseOffset, 0.92);
+      this.drawSpeciesShape(ctx, fish.species, fish.x, fish.y, fish.facing, fish.scale, time + fish.phaseOffset, 0.94);
     }
   }
 
   drawHookedFish(ctx, sim, time) {
     const f = sim.hooked;
     const thrash = f.surgeMode === 'surge' ? Math.sin(time * 24) * 0.2 : Math.sin(time * 6) * 0.05;
-    const scale = 1.28 + Math.min(0.75, f.weight * 0.035);
+    const scale = 1.32 + Math.min(0.75, f.weight * 0.035);
     ctx.save();
     ctx.translate(f.x, f.y);
     ctx.rotate(thrash);
-    const aura = ctx.createRadialGradient(0, 0, 10, 0, 0, 56);
-    aura.addColorStop(0, 'rgba(255, 240, 165, 0.36)');
+    const aura = ctx.createRadialGradient(0, 0, 10, 0, 0, 58);
+    aura.addColorStop(0, 'rgba(255, 240, 165, 0.4)');
     aura.addColorStop(1, 'rgba(255, 240, 165, 0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(0, 0, 56, 0, Math.PI * 2);
+    ctx.arc(0, 0, 58, 0, Math.PI * 2);
     ctx.fill();
     this.drawSpeciesShape(ctx, f.species, 0, 0, f.facing, scale, time * 2.4, 1.0);
     ctx.restore();
@@ -604,14 +737,13 @@ export class ReefRenderer {
     if (species.shape === 'eagleray' || species.shape === 'manta') {
       const span = species.shape === 'manta' ? 28 : 22;
       const flap = Math.sin(animTime * 3.5) * 4;
-      // Whip tail
       ctx.strokeStyle = p.fin;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(-14, 0);
       ctx.quadraticCurveTo(-28, wag * 0.4, -40, wag * 0.6);
       ctx.stroke();
-      // Sweeping wings
+
       ctx.fillStyle = p.body;
       ctx.beginPath();
       ctx.moveTo(20, 0);
@@ -620,11 +752,12 @@ export class ReefRenderer {
       ctx.quadraticCurveTo(2, span - flap, 20, 0);
       ctx.closePath();
       ctx.fill();
+
       if (species.shape === 'eagleray') {
         ctx.fillStyle = p.accent;
         for (const [sx, sy] of [[2, -7], [-4, -10], [4, 7], [-5, 9], [-8, 0]]) {
           ctx.beginPath();
-          ctx.arc(sx, sy, 1.7, 0, Math.PI * 2);
+          ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -637,7 +770,6 @@ export class ReefRenderer {
     }
 
     if (species.shape === 'mahimahi') {
-      // Forked golden tail
       ctx.fillStyle = p.accent;
       ctx.beginPath();
       ctx.moveTo(-26, 0);
@@ -646,7 +778,7 @@ export class ReefRenderer {
       ctx.lineTo(-42, 13 + wag);
       ctx.closePath();
       ctx.fill();
-      // Sweeping cobalt dorsal crest
+
       ctx.fillStyle = p.fin;
       ctx.beginPath();
       ctx.moveTo(22, -11);
@@ -655,7 +787,16 @@ export class ReefRenderer {
       ctx.lineTo(22, -6);
       ctx.closePath();
       ctx.fill();
-      // Blunt-headed emerald-gold body
+
+      // Pelvic & pectoral fins
+      ctx.fillStyle = '#53c7f0';
+      ctx.beginPath();
+      ctx.moveTo(7, 2);
+      ctx.lineTo(-4, 7);
+      ctx.lineTo(4, 1);
+      ctx.closePath();
+      ctx.fill();
+
       const grad = ctx.createLinearGradient(0, -12, 0, 12);
       grad.addColorStop(0, p.body);
       grad.addColorStop(0.55, p.body);
@@ -669,21 +810,27 @@ export class ReefRenderer {
       ctx.quadraticCurveTo(2, -13, 25, -9);
       ctx.closePath();
       ctx.fill();
-      // Eye
-      ctx.fillStyle = '#111827';
+
+      // Gill curve & expressive eye
+      ctx.strokeStyle = 'rgba(14, 58, 52, 0.5)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(20, -2, 2.3, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(14, 0, 6.5, -0.7, 0.8);
+      ctx.stroke();
+
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(20.6, -2.5, 0.9, 0, Math.PI * 2);
+      ctx.arc(20, -2, 3.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#111827';
+      ctx.beginPath();
+      ctx.arc(20.4, -2, 1.9, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
       return;
     }
 
     if (species.shape === 'swordfish') {
-      // Crescent tail
       ctx.fillStyle = p.fin;
       ctx.beginPath();
       ctx.moveTo(-28, 0);
@@ -692,14 +839,14 @@ export class ReefRenderer {
       ctx.lineTo(-44, 14 + wag);
       ctx.closePath();
       ctx.fill();
-      // Tall sickle dorsal sail
+
       ctx.beginPath();
       ctx.moveTo(4, -7);
       ctx.quadraticCurveTo(0, -24, -10, -20);
       ctx.quadraticCurveTo(-5, -12, -9, -6);
       ctx.closePath();
       ctx.fill();
-      // Streamlined metallic body + long bill rostrum
+
       const grad = ctx.createLinearGradient(0, -9, 0, 9);
       grad.addColorStop(0, p.body);
       grad.addColorStop(0.6, '#5f8fc7');
@@ -714,15 +861,21 @@ export class ReefRenderer {
       ctx.lineTo(48, 0.8);
       ctx.closePath();
       ctx.fill();
+
+      ctx.strokeStyle = 'rgba(18, 42, 78, 0.5)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(11, 0, 5.5, -0.7, 0.7);
+      ctx.stroke();
+
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
-      ctx.arc(17, -2, 2.2, 0, Math.PI * 2);
+      ctx.arc(17, -2, 2.3, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
       return;
     }
 
-    // Standard reef/pelagic anatomical template with species markings
     const bodyLen = species.shape === 'trevally' ? 25 : species.shape === 'coelacanth' ? 26 : 21;
     const bodyH = species.shape === 'snapper' || species.shape === 'parrot' ? 12.5 : 10.5;
 
@@ -735,11 +888,18 @@ export class ReefRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Dorsal & pectoral fins
+    // Dorsal + pelvic/anal fins
     ctx.beginPath();
     ctx.moveTo(-7, -bodyH + 1);
     ctx.lineTo(3, -bodyH - 8);
     ctx.lineTo(10, -bodyH + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-9, bodyH - 2);
+    ctx.lineTo(-4, bodyH + 5);
+    ctx.lineTo(2, bodyH - 2);
     ctx.closePath();
     ctx.fill();
 
@@ -752,7 +912,6 @@ export class ReefRenderer {
     ctx.ellipse(0, 0, bodyLen, bodyH, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Markings per species
     if (species.shape === 'lionfish') {
       ctx.strokeStyle = p.belly;
       ctx.lineWidth = 2.4;
@@ -760,6 +919,15 @@ export class ReefRenderer {
         ctx.beginPath();
         ctx.moveTo(sx, -bodyH + 2);
         ctx.lineTo(sx - 2, bodyH - 2);
+        ctx.stroke();
+      }
+      // Fanned lionfish plume spines
+      ctx.strokeStyle = p.fin;
+      ctx.lineWidth = 1.6;
+      for (const sx of [-6, 0, 6]) {
+        ctx.beginPath();
+        ctx.moveTo(sx, -bodyH);
+        ctx.lineTo(sx - 5, -bodyH - 11);
         ctx.stroke();
       }
     } else if (species.shape === 'grouper' || species.shape === 'coelacanth') {
@@ -774,6 +942,13 @@ export class ReefRenderer {
       ctx.fillRect(-12, -2, 22, 2);
       ctx.fillRect(-10, 2, 18, 1.5);
     }
+
+    // Gill curve & pectoral fin
+    ctx.strokeStyle = 'rgba(12, 28, 42, 0.42)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(bodyLen * 0.34, 0, bodyH * 0.48, -0.7, 0.75);
+    ctx.stroke();
 
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
@@ -799,10 +974,9 @@ export class ReefRenderer {
     ctx.restore();
   }
 
-  drawSkyIndicators(ctx, sim, spot, time) {
+  drawHorizonIndicators(ctx, sim, spot, time) {
     ctx.save();
 
-    // Cast power gauge cleanly in sky above driftboat
     if (sim.state === STATE.CHARGING) {
       const bx = 265;
       const by = 148;
@@ -818,7 +992,6 @@ export class ReefRenderer {
       ctx.fillText(`CAST ${Math.round(sim.charge * 100)}%`, bx + 78, by + 18);
     }
 
-    // Bite alert banner cleanly above waterline in sunlit sky
     if (sim.state === STATE.BITE) {
       const pulse = 1 + Math.sin(time * 16) * 0.05;
       const bx = Math.min(WORLD.width - 170, Math.max(290, sim.lure.x));
@@ -846,51 +1019,73 @@ export class ReefRenderer {
       ctx.fillText(`Depth ${sim.lure.depth.toFixed(1)}m / ${spot.maxDepth}m`, bx, WORLD.waterlineY - 15);
     }
 
-    // Diegetic Tension & Weigh-In Arc cleanly tucked in sky above waterline
+    // Sleek open diegetic brass-and-emerald Tension Arc (zero heavy dark box blocking the sky!)
     if (sim.state === STATE.REELING && sim.hooked) {
-      const cx = 620;
-      const cy = 196;
+      const cx = 545;
+      const cy = 204;
       const radius = 84;
-      const startAng = Math.PI * 1.08;
-      const sweep = Math.PI * 0.84;
+      const startAng = Math.PI * 1.1;
+      const sweep = Math.PI * 0.8;
 
-      ctx.fillStyle = 'rgba(10, 26, 52, 0.86)';
-      ctx.strokeStyle = 'rgba(255, 222, 135, 0.72)';
-      ctx.lineWidth = 1.8;
-      this.roundRect(ctx, cx - 138, cy - 104, 276, 128, 16, true, true);
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-      ctx.lineWidth = 9;
+      // Subtle translucent arc track + brass outer rim
+      ctx.strokeStyle = 'rgba(9, 24, 46, 0.55)';
+      ctx.lineWidth = 15;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(cx, cy - 6, radius, startAng, startAng + sweep);
+      ctx.arc(cx, cy, radius, startAng, startAng + sweep);
       ctx.stroke();
 
-      const tColor = sim.tension > 0.74 ? '#ff594a' : sim.tension > 0.48 ? '#ffb742' : '#4ce8bd';
-      ctx.strokeStyle = tColor;
+      // Sweet-spot emerald zone & danger crimson zone
+      ctx.strokeStyle = 'rgba(72, 232, 178, 0.45)';
+      ctx.lineWidth = 9;
       ctx.beginPath();
-      ctx.arc(cx, cy - 6, radius, startAng, startAng + sweep * Math.min(1, sim.tension));
+      ctx.arc(cx, cy, radius, startAng + sweep * 0.14, startAng + sweep * 0.68);
       ctx.stroke();
 
+      ctx.strokeStyle = 'rgba(255, 89, 74, 0.5)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, startAng + sweep * 0.72, startAng + sweep);
+      ctx.stroke();
+
+      // Active tension fill
+      const tColor = sim.tension > 0.74 ? '#ff594a' : sim.tension > 0.48 ? '#ffcb4d' : '#4ce8bd';
+      ctx.strokeStyle = tColor;
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, startAng, startAng + sweep * Math.min(1, sim.tension));
+      ctx.stroke();
+
+      // Glowing brass dial needle
+      const needleAng = startAng + sweep * Math.min(1, sim.tension);
+      ctx.strokeStyle = '#ffe585';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(needleAng) * (radius - 16), cy + Math.sin(needleAng) * (radius - 16));
+      ctx.lineTo(cx + Math.cos(needleAng) * (radius + 9), cy + Math.sin(needleAng) * (radius + 9));
+      ctx.stroke();
+
+      // Compact pill caption nestled cleanly under arc
       const isSurge = sim.hooked.surgeMode === 'surge';
+      ctx.fillStyle = 'rgba(9, 26, 52, 0.82)';
+      ctx.strokeStyle = isSurge ? 'rgba(255, 118, 102, 0.78)' : 'rgba(116, 242, 206, 0.75)';
+      ctx.lineWidth = 1.4;
+      this.roundRect(ctx, cx - 126, cy - 50, 252, 46, 12, true, true);
+
       ctx.textAlign = 'center';
-      ctx.fillStyle = isSurge ? '#ff8273' : '#7ef7d6';
-      ctx.font = 'bold 13px Segoe UI, sans-serif';
-      ctx.fillText(isSurge ? 'THRASH SURGE — SLACK!' : 'CALM GLIDE — REEL!', cx, cy - 42);
+      ctx.fillStyle = isSurge ? '#ff8e80' : '#7ef7d6';
+      ctx.font = 'bold 11.5px Segoe UI, sans-serif';
+      ctx.fillText(
+        `${isSurge ? 'SURGE — SLACK!' : 'GLIDE — REEL!'} · ${sim.hooked.species.name} ${sim.hooked.weight} kg`,
+        cx,
+        cy - 31
+      );
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 13px Segoe UI, sans-serif';
-      ctx.fillText(`${sim.hooked.species.name} · ${sim.hooked.weight} kg`, cx, cy - 22);
-
-      ctx.fillStyle = '#c2dcf2';
-      ctx.font = '11px Segoe UI, sans-serif';
-      ctx.fillText(`Tension ${Math.round(sim.tension * 100)}%`, cx, cy - 6);
-
+      // Catch distance progress bar inside slim pill
       const prog = Math.max(0, Math.min(1, 1 - sim.hooked.distance / sim.hooked.maxDistance));
       ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-      this.roundRect(ctx, cx - 86, cy + 4, 172, 8, 4, true, false);
+      this.roundRect(ctx, cx - 86, cy - 19, 172, 6, 3, true, false);
       ctx.fillStyle = '#ffd566';
-      this.roundRect(ctx, cx - 86, cy + 4, 172 * prog, 8, 4, true, false);
+      this.roundRect(ctx, cx - 86, cy - 19, 172 * prog, 6, 3, true, false);
     }
 
     if ((sim.state === STATE.SINKING || sim.state === STATE.NIBBLING) && sim.lure.y > WORLD.waterlineY + 6) {
