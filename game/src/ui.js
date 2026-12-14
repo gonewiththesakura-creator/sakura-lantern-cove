@@ -3,6 +3,7 @@
 import { formatCharterProgress } from './charters.js';
 import { LINES, LURES, RODS } from './gear.js';
 import { PHASES, SPECIES, SPOTS } from './species.js';
+import { renderGearSvg, renderSpeciesSvg } from './ui-icons.js';
 
 export class ReefUI {
   constructor(handlers) {
@@ -123,8 +124,11 @@ export class ReefUI {
           return `
             <div class="gear-card ${equipped ? 'equipped' : ''}">
               <div class="gear-card-top">
-                <strong>${item.name}</strong>
-                <span>${item.cost === 0 ? 'Starter' : `$${item.cost}`}</span>
+                <div class="gear-title-row">
+                  ${renderGearSvg(category, item)}
+                  <strong>${item.name}</strong>
+                </div>
+                <span class="gear-cost">${item.cost === 0 ? 'Starter' : `$${item.cost}`}</span>
               </div>
               <p class="gear-desc">${item.desc}</p>
               ${btnHtml}
@@ -170,7 +174,10 @@ export class ReefUI {
       return `
         <div class="species-card ${best ? 'caught' : ''}">
           <div class="species-card-head">
-            <h4><span class="species-swatch" style="background:${sp.palette.body}"></span>${sp.name}</h4>
+            <div class="species-title-row">
+              ${renderSpeciesSvg(sp)}
+              <h4>${sp.name}</h4>
+            </div>
             <span class="rarity-tag rarity-${sp.rarity}">${sp.rarity}</span>
           </div>
           <p>${sp.blurb}</p>

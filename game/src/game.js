@@ -480,7 +480,7 @@ export class SunglassReefGame {
       this.seedCatchHistory([
         { speciesId: 'parrotfish', weight: 2.8, value: 34, spotName: 'Sunglass Shoals', phaseName: 'High Noon Clarity' },
         { speciesId: 'snapper', weight: 4.1, value: 44, spotName: 'Sunglass Shoals', phaseName: 'High Noon Clarity' },
-        { speciesId: 'trevally', weight: 9.8, value: 164, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
+        { speciesId: 'trevally', weight: 9.8, value: 164, spotName: 'Cerulean Drop-Off', phaseName: 'Golden Sunset' },
       ]);
       const mahi = getSpeciesById('mahimahi');
       this.sim.state = STATE.REELING;
@@ -505,13 +505,13 @@ export class SunglassReefGame {
       this.spawnSplash(665, 430, 8, '#dcf9ff');
     } else if (shotName === 'bite') {
       this.spotId = 'dropoff';
-      this.phaseId = 'tradewind';
+      this.phaseId = 'sunset';
       this.profile.equipped = { rod: 'carbon', line: 'fluoro', lure: 'spoon' };
       this.profile.owned = { rod: ['cedar', 'carbon'], line: ['mono', 'fluoro'], lure: ['feather', 'spoon'] };
       this.refreshSchool();
       this.seedCatchHistory([
-        { speciesId: 'grouper', weight: 7.4, value: 92, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
-        { speciesId: 'eagleray', weight: 14.8, value: 215, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
+        { speciesId: 'grouper', weight: 7.4, value: 92, spotName: 'Cerulean Drop-Off', phaseName: 'Golden Sunset' },
+        { speciesId: 'eagleray', weight: 14.8, value: 215, spotName: 'Cerulean Drop-Off', phaseName: 'Golden Sunset' },
       ]);
       this.sim.state = STATE.BITE;
       this.sim.lure.x = 755;
@@ -530,11 +530,11 @@ export class SunglassReefGame {
       const sword = this.sim.school[1];
       if (sword) {
         sword.species = getSpeciesById('swordfish');
-        sword.x = 1040;
+        sword.x = 1020;
         sword.baseY = 585;
         sword.y = 585;
         sword.facing = -1;
-        sword.scale = 1.08;
+        sword.scale = 1.12;
       }
       this.spawnSplash(535, WORLD.waterlineY + 2, 12, '#ffffff');
     } else if (shotName === 'shop') {
@@ -543,7 +543,7 @@ export class SunglassReefGame {
       this.refreshSchool();
       this.seedCatchHistory([
         { speciesId: 'parrotfish', weight: 2.6, value: 32, spotName: 'Sunglass Shoals', phaseName: 'High Noon Clarity' },
-        { speciesId: 'mahimahi', weight: 11.4, value: 182, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
+        { speciesId: 'mahimahi', weight: 11.4, value: 182, spotName: 'Cerulean Drop-Off', phaseName: 'Golden Sunset' },
         { speciesId: 'trevally', weight: 8.5, value: 98, spotName: 'Sunglass Shoals', phaseName: 'High Noon Clarity' },
       ]);
       this.profile.coins = 312;
@@ -552,15 +552,15 @@ export class SunglassReefGame {
       this.ui.openModal('shop', this.profile);
     } else if (shotName === 'journal') {
       this.spotId = 'trench';
-      this.phaseId = 'breeze';
+      this.phaseId = 'twilight';
       this.refreshSchool();
       this.seedCatchHistory([
         { speciesId: 'parrotfish', weight: 2.9, value: 35, spotName: 'Sunglass Shoals', phaseName: 'High Noon Clarity' },
         { speciesId: 'snapper', weight: 4.4, value: 48, spotName: 'Sunglass Shoals', phaseName: 'High Noon Clarity' },
-        { speciesId: 'grouper', weight: 8.1, value: 98, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
-        { speciesId: 'mahimahi', weight: 12.6, value: 196, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
-        { speciesId: 'eagleray', weight: 15.2, value: 214, spotName: 'Cerulean Drop-Off', phaseName: 'Tradewind Current' },
-        { speciesId: 'swordfish', weight: 28.4, value: 355, spotName: 'Azure Trench', phaseName: 'Lagoon Breeze' },
+        { speciesId: 'grouper', weight: 8.1, value: 98, spotName: 'Cerulean Drop-Off', phaseName: 'Golden Sunset' },
+        { speciesId: 'mahimahi', weight: 12.6, value: 196, spotName: 'Cerulean Drop-Off', phaseName: 'Golden Sunset' },
+        { speciesId: 'eagleray', weight: 15.2, value: 214, spotName: 'Cerulean Drop-Off', phaseName: 'Golden Sunset' },
+        { speciesId: 'swordfish', weight: 28.4, value: 355, spotName: 'Azure Trench', phaseName: 'Starlit Twilight' },
       ]);
       this.ui.openModal('journal', this.profile);
     }

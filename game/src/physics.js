@@ -55,7 +55,7 @@ export function createAmbientSchool(rng, spot, phase) {
     const dummyLure = { id: 'feather' };
     const spec = rng.pickWeighted(SPECIES, (s) => computeSpawnWeight(s, spot.id, phase.id, depth, dummyLure));
     const facing = rng.next() < 0.5 ? 1 : -1;
-    const x = rng.range(WORLD.boatRightX + 90, WORLD.width - 75);
+    const x = rng.range(WORLD.boatRightX + 90, WORLD.width - 140);
     const y = depthToY(Math.min(Math.max(depth, spec.minDepth), Math.min(spec.maxDepth, spot.maxDepth - 1)), spot.maxDepth);
     list.push({
       id: i + 1,
@@ -80,8 +80,8 @@ export function updateAmbientSchool(school, dt, time) {
       fish.x = WORLD.boatRightX + 70;
       fish.vx = Math.abs(fish.vx);
       fish.facing = 1;
-    } else if (fish.x > WORLD.width - 60) {
-      fish.x = WORLD.width - 60;
+    } else if (fish.x > WORLD.width - 135) {
+      fish.x = WORLD.width - 135;
       fish.vx = -Math.abs(fish.vx);
       fish.facing = -1;
     }
